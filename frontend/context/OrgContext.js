@@ -19,7 +19,14 @@ export function OrgProvider({ children }) {
   const memberships = data?.org_members ?? [];
 
   useEffect(() => {
-    if (!activeOrgId && memberships.length > 0) {
+    // A sign-out/sign-in can change the user without remounting this provider.
+    // Never retain the previous user's organization selection.
+    if (memberships.length === 0) {
+      if (activeOrgId) setActiveOrgId(null);
+      return;
+    }
+
+    if (!memberships.some((membership) => membership.organization.id === activeOrgId)) {
       setActiveOrgId(memberships[0].organization.id);
     }
   }, [memberships, activeOrgId]);

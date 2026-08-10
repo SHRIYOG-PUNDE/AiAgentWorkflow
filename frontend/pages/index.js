@@ -21,6 +21,7 @@ export default function Dashboard() {
   const [createWorkflow, { loading: saving }] = useMutation(CREATE_WORKFLOW);
 
   const usage = memberships.find((m) => m.organization.id === activeOrgId)?.organization.usage;
+  const canCreateWorkflows = myRole === 'owner' || myRole === 'editor';
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -49,7 +50,7 @@ export default function Dashboard() {
             <h1 className="section-title" style={{ fontSize: 18 }}>
               Workflows
             </h1>
-            {myRole !== 'viewer' && (
+            {canCreateWorkflows && (
               <button className="btn btn-primary" onClick={() => setCreating((v) => !v)}>
                 + New workflow
               </button>
