@@ -35,10 +35,6 @@ enableRemoteSchemaPermissions = false
 [functions.node]
 version = 22
 
-[[functions.schedule]]
-path = "/scheduled/cronTrigger"
-schedule = "* * * * *"
-
 [auth.method.emailPassword]
 hibpEnabled = false
 emailVerificationRequired = false
@@ -51,5 +47,3 @@ capacity = 1
 
 [observability.grafana]
 adminPassword = "{{ secrets.GRAFANA_ADMIN_PASSWORD }}"
-
-[provider]
