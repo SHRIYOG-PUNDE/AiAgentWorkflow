@@ -1,23 +1,5 @@
 # Nhost project configuration. Run `nhost up` from the repository root.
 
-[global]
-
-[[global.environment]]
-name = "LLM_API_KEY"
-value = "{{ secrets.LLM_API_KEY }}"
-
-[[global.environment]]
-name = "LLM_API_URL"
-value = "{{ secrets.LLM_API_URL }}"
-
-[[global.environment]]
-name = "LLM_MODEL"
-value = "{{ secrets.LLM_MODEL }}"
-
-[[global.environment]]
-name = "SLACK_WEBHOOK_URL"
-value = "{{ secrets.SLACK_WEBHOOK_URL }}"
-
 [hasura]
 version = "v2.48.10-ce"
 adminSecret = "{{ secrets.HASURA_GRAPHQL_ADMIN_SECRET }}"
