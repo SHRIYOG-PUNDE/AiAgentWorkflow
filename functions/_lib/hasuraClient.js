@@ -4,7 +4,9 @@
 // caller — never something a browser client can reach directly.
 
 const HASURA_URL = process.env.HASURA_GRAPHQL_GRAPHQL_URL || process.env.NHOST_GRAPHQL_URL;
-const ADMIN_SECRET = process.env.HASURA_GRAPHQL_ADMIN_SECRET;
+// Local Nhost exposes HASURA_GRAPHQL_ADMIN_SECRET; Nhost Cloud exposes the
+// same managed credential as NHOST_ADMIN_SECRET.
+const ADMIN_SECRET = process.env.HASURA_GRAPHQL_ADMIN_SECRET || process.env.NHOST_ADMIN_SECRET;
 
 async function gqlAdmin(query, variables = {}) {
   if (!HASURA_URL) {
