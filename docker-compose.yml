@@ -1,0 +1,55 @@
+version: "3.8"
+
+# Fallback local stack for anyone who doesn't want to install the nhost CLI.
+# The primary/documented path is `nhost up` (see README) which additionally
+# gives you Auth, Storage, and the nhost dashboard for free — this
+# docker-compose only stands up Postgres + Hasura + the functions server, so
+# auth in this mode is simplified (see README's docker-compose section).
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: workflow_builder
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./nhost/migrations/default/1700000000000_init/up.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./scripts/init_auth_schema.sql:/docker-entrypoint-initdb.d/00_auth_schema.sql
+      - ./nhost/seeds/default/001_demo.sql:/docker-entrypoint-initdb.d/02_seed.sql
+
+  hasura:
+    image: hasura/graphql-engine:v2.36.0
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "1337:8080"
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:postgres@postgres:5432/workflow_builder
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET:-devsecret}
+      HASURA_GRAPHQL_UNAUTHORIZED_ROLE: public
+
+  functions:
+    build:
+      context: ./functions
+    restart: unless-stopped
+    depends_on:
+      - hasura
+    ports:
+      - "4000:4000"
+    environment:
+      HASURA_GRAPHQL_GRAPHQL_URL: http://hasura:8080/v1/graphql
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET:-devsecret}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      RUN_LOCAL_SCHEDULER: "true"
+
+volumes:
+  pgdata:

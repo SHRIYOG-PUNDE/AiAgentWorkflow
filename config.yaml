@@ -1,0 +1,4 @@
+version: 3
+metadata_directory: nhost/metadata
+migrations_directory: nhost/migrations
+seeds_directory: nhost/seeds

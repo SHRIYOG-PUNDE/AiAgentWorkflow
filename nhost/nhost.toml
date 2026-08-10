@@ -1,0 +1,55 @@
+# Nhost project configuration. Run `nhost up` from the repository root.
+
+[global]
+
+[[global.environment]]
+name = "LLM_API_KEY"
+value = "{{ secrets.LLM_API_KEY }}"
+
+[[global.environment]]
+name = "LLM_API_URL"
+value = "{{ secrets.LLM_API_URL }}"
+
+[[global.environment]]
+name = "LLM_MODEL"
+value = "{{ secrets.LLM_MODEL }}"
+
+[[global.environment]]
+name = "SLACK_WEBHOOK_URL"
+value = "{{ secrets.SLACK_WEBHOOK_URL }}"
+
+[hasura]
+version = "v2.48.10-ce"
+adminSecret = "{{ secrets.HASURA_GRAPHQL_ADMIN_SECRET }}"
+
+[[hasura.jwtSecrets]]
+type = "HS256"
+key = "{{ secrets.HASURA_GRAPHQL_JWT_SECRET }}"
+
+[hasura.settings]
+enableConsole = true
+enableRemoteSchemaPermissions = false
+
+[functions]
+
+[functions.node]
+version = 22
+
+[[functions.schedule]]
+path = "/scheduled/cronTrigger"
+schedule = "* * * * *"
+
+[auth.method.emailPassword]
+hibpEnabled = false
+emailVerificationRequired = false
+
+[postgres]
+version = "14.20-20251217-1"
+
+[postgres.resources.storage]
+capacity = 1
+
+[observability.grafana]
+adminPassword = "{{ secrets.GRAFANA_ADMIN_PASSWORD }}"
+
+[provider]
