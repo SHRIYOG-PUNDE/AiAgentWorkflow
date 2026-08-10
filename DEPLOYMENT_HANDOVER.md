@@ -97,21 +97,30 @@ Do not commit `.secrets`, `frontend/.env.local`, `.nhost/`, `node_modules`, or
 
 ### 2. Deploy backend to Nhost Cloud
 
-1. Sign in to Nhost and create a Cloud project in the dashboard.
-2. From this project root:
+The current Nhost CLI does **not** provide `nhost deploy`. Deployment is
+GitHub-based.
+
+1. In the Nhost Cloud dashboard, open the linked **AiAgentWorkflow** project
+   (`jgnqwatoumctasfxwywu`, `ap-south-1`).
+2. Open the project's GitHub/deployment integration, authorize GitHub if
+   prompted, and connect `SHRIYOG-PUNDE/AiAgentWorkflow` on the `main` branch.
+3. Push to `main`. Nhost builds and deploys the backend automatically; wait
+   for the deployment to report healthy in the dashboard.
+4. In Nhost Cloud project secrets/settings, add `LLM_API_KEY`, `LLM_API_URL`,
+   `LLM_MODEL`, and `SLACK_WEBHOOK_URL` only when using real integrations.
+   Without `LLM_API_KEY`, the app intentionally returns its disclosed stubbed
+   LLM response.
+5. In the Nhost Cloud SQL editor, run
+   `nhost/seeds/default/001_demo.sql`. Then create the demo Auth users and
+   add their memberships in `org_members`. The local Docker helper script is
+   deliberately local-only and cannot create Cloud users.
+
+If the repository is already connected, a manual CLI deployment can also be
+started with:
 
 ```bash
-nhost login
-nhost link
-nhost deploy
+nhost deployments new --ref main --follow
 ```
-
-3. In Nhost Cloud settings, set `LLM_API_KEY`, `LLM_API_URL`, `LLM_MODEL` and
-   `SLACK_WEBHOOK_URL` only if you need live provider integrations. Empty LLM
-   settings use the assignment-permitted disclosed stub.
-4. Run the seed SQL in the Nhost Cloud SQL editor, then create the four demo
-   Auth users through Auth/signup and link them to `org_members` as done
-   locally.
 
 ### 3. Deploy frontend to Vercel
 
@@ -124,7 +133,9 @@ NEXT_PUBLIC_NHOST_REGION=<nhost region>
 NEXT_PUBLIC_GRAPHQL_URL=<Nhost Hasura GraphQL endpoint>/v1/graphql
 ```
 
-Set the Vercel root directory to `frontend`, then deploy.
+Set the Vercel root directory to `frontend`, then deploy. After Vercel gives
+you its production URL, add that URL to the Nhost Auth allowed redirect URLs
+and Hasura CORS allowed origins before testing sign-in.
 
 ### 4. Production verification
 
